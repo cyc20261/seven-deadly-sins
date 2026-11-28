@@ -1,6 +1,6 @@
 {
-  "name": "七宗罪 · 暗面图鉴",
-  "short_name": "七宗罪",
+  "name": "七宗罪测评",
+  "short_name": "七宗罪测评",
   "description": "15 道题，测出你内心最深的那个罪。",
   "start_url": "./index.html",
   "scope": "./",
