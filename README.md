@@ -83,6 +83,17 @@ powershell -NoProfile -ExecutionPolicy Bypass -File android/build.ps1
 
 需要 JDK 17 与 Android SDK（platform 34 + build-tools 34.0.0）。脚本里把 SDK 路径放在纯英文目录（`C:\sins-sdk`）——`aapt2`、`d8` 不支持中文路径，会报 `Illegal byte sequence`。
 
+### 打包坑：Android 11+ 装不上（INSTALL_PARSE_FAILED_RESOURCES_ARSC_COMPRESSED）
+
+当 targetSdkVersion >= 30 时，系统要求 APK 里的 resources.arsc 必须是**不压缩存储**且 4 字节对齐，否则新系统会直接拒绝安装（旧系统却能装，非常容易误判成「个别机型不兼容」）。TapTap 用 vivo X200 / 荣耀 400 实测「无法安装」就是这个原因。
+
+本工程的 aapt2 link 产物要经 Python 重新打包（修正 Windows 反斜杠条目名），那一步会顺手把 resources.arsc 一起 deflate，所以 android/_tools/fixapk.py 里对它单独用 ZIP_STORED，并自带断言；之后照常 zipalign -f 4 对齐、apksigner 签名。
+
+```bash
+python -c "import zipfile;z=zipfile.ZipFile('app.apk');print([(i.filename,i.compress_type) for i in z.infolist() if i.filename=='resources.arsc'])"
+# 期望 [('resources.arsc', 0)]，0 = stored；同时 header_offset % 4 应为 0
+```
+
 ---
 
 ## 说明
