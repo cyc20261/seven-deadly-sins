@@ -1,6 +1,6 @@
 ﻿# 七宗罪 · 暗面图鉴 —— 打包脚本（纯命令行，不依赖 Android Studio / Gradle）
 # 用法：powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1
-# 产物：android\dist\七宗罪-1.0.1-release.apk
+# 产物：android\dist\七宗罪-1.0.2-release.apk
 #
 # 说明：aapt2 / d8 等原生工具不支持中文路径（会报 Illegal byte sequence / 数据无效），
 #       所以 SDK 放在 C:\sins-sdk，构建在 %TEMP%\sinsbuild 下进行，最后复制回 dist。
@@ -53,7 +53,7 @@ $unsigned = Join-Path $work 'app-unsigned.apk'
   -R (Join-Path $work 'res.zip') `
   --java (Join-Path $build 'gen') `
   --min-sdk-version 24 --target-sdk-version 34 `
-  --version-code 2 --version-name 1.0.1 `
+  --version-code 3 --version-name 1.0.2 `
   --auto-add-overlay
 if ($LASTEXITCODE -ne 0) { throw 'aapt2 link failed' }
 
@@ -108,7 +108,9 @@ Step 'verify'
 & "$bt\apksigner.bat" verify --print-certs $signed
 & "$bt\aapt2.exe" dump badging $signed | Select-Object -First 6
 
-$final = Join-Path $dist '七宗罪-1.0.0-release.apk'
+$final = Join-Path $dist '七宗罪-1.0.2-release.apk'
 Copy-Item $signed $final -Force
 $mb = [math]::Round((Get-Item $final).Length / 1MB, 2)
 Write-Host "`nDONE -> $final ($mb MB)" -ForegroundColor Green
+
+exit 0
