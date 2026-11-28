@@ -1,0 +1,15 @@
+# 系统
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# 打包中间产物
+android/build/
+android/dist/
+android/assets/www/
+%TEMP%/
+
+# 编辑器
+.vscode/
+.idea/
+*.log
